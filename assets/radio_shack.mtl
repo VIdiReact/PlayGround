@@ -1,8 +1,14 @@
-newmtl Dark
-Kd 0.12 0.15 0.12
 newmtl Wall
-Kd 0.2 0.27 0.21
+Kd 0.24 0.29 0.22
 newmtl Roof
-Kd 0.32 0.29 0.2
+Kd 0.34 0.31 0.2
 newmtl Door
-Kd 0.18 0.22 0.17
+Kd 0.16 0.21 0.16
+newmtl Window
+Kd 0.12 0.22 0.18
+newmtl Metal
+Kd 0.36 0.41 0.35
+newmtl Lamp
+Kd 0.78 0.86 0.54
+newmtl Crate
+Kd 0.38 0.3 0.18

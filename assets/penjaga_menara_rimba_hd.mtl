@@ -1,16 +1,18 @@
 newmtl Boot
-Kd 0.12 0.11 0.08
+Kd 0.1 0.09 0.07
 newmtl Pants
-Kd 0.18 0.28 0.22
+Kd 0.16 0.26 0.21
 newmtl Jacket
-Kd 0.28 0.38 0.28
+Kd 0.27 0.38 0.27
 newmtl Belt
-Kd 0.35 0.29 0.18
+Kd 0.34 0.27 0.16
 newmtl Pack
-Kd 0.20 0.25 0.19
+Kd 0.18 0.23 0.17
 newmtl Skin
-Kd 0.62 0.48 0.34
+Kd 0.58 0.44 0.31
 newmtl Hood
-Kd 0.18 0.24 0.18
+Kd 0.16 0.22 0.16
 newmtl Lamp
-Kd 0.78 0.88 0.54
+Kd 0.82 0.9 0.58
+newmtl Strap
+Kd 0.38 0.34 0.22
