@@ -133,7 +133,9 @@ const normals=[[0,0,-1],[0,0,-1],[1,0,0],[1,0,0],[0,0,1],[0,0,1],[-1,0,0],[-1,0,
 tris.forEach((tri,ti)=>{for(let i=0;i<9;i+=3){const v=[tri[i]*sx,tri[i+1]*sy,tri[i+2]*sz],pt=world(v),n=normals[ti];out.push(...pt,...n,...col)}});
 }
 function addCharacter(out,x,y,z){if(!characterModel)return false;const m=characterModel,b={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};m.vertices.forEach(v=>v.forEach((n,i)=>{b.min[i]=Math.min(b.min[i],n);b.max[i]=Math.max(b.max[i],n)}));const cx=(b.min[0]+b.max[0])/2,cy=b.min[1],cz=(b.min[2]+b.max[2])/2,scale=1.72/Math.max(.01,b.max[1]-b.min[1]);const c=Math.cos(player.a),q=Math.sin(player.a);
-m.faces.forEach(f=>{if(f.ids.length<3)return;const pts=f.ids.map(i=>m.vertices[i]);const uvw=pts.map(v=>{const lx=(v[0]-cx)*.8,ly=(v[1]-cy)*scale,lz=(v[2]-cz)*.8;return[x+lx*c-lz*q,y+ly,z+lx*q+lz*c]});const u=[uvw[1][0]-uvw[0][0],uvw[1][1]-uvw[0][1],uvw[1][2]-uvw[0][2]],v=[uvw[2][0]-uvw[0][0],uvw[2][1]-uvw[0][1],uvw[2][2]-uvw[0][2]],n=normalize(cross(u,v)),col=m.materials[f.mat]||[.35,.42,.32];for(let i=0;i<3;i++)out.push(...uvw[i],...n,...col);});return true;}
+const moving=!!player.moving,sprinting=!!player.sprinting,phase=player.walk||0,stride=sprinting?.50:moving?.34:0,swing=Math.sin(phase)*stride,armSwing=Math.sin(phase+Math.PI)*stride*.72,bob=moving?(sprinting?Math.abs(Math.sin(phase))*1.8:Math.abs(Math.sin(phase))*1.05):0,height=b.max[1]-b.min[1],width=b.max[0]-b.min[0];
+m.faces.forEach(f=>{if(f.ids.length<3)return;const pts=f.ids.map(i=>m.vertices[i]);const uvw=pts.map(v=>{let lx=(v[0]-cx)*.8,ly=(v[1]-cy)*scale,lz=(v[2]-cz)*.8;const hn=(v[1]-b.min[1])/Math.max(.01,height),isLeft=v[0]<cx-width*.12,isRight=v[0]>cx+width*.12,isLeg=hn<.42,isArm=hn>.42&&hn<.78&&(isLeft||isRight);
+if(isLeg){const side=isLeft?-1:1;lx+=swing*side*.34;lz+=swing*side*.18;ly-=Math.max(0,Math.cos(phase+side*Math.PI*.5))*(.025+stride*.012)*scale*(1-hn/.42);}else if(isArm){lx+=armSwing*(isLeft?-1:1)*.20;lz+=armSwing*.16;}ly+=bob*.012;return[x+lx*c-lz*q,y+ly,z+lx*q+lz*c]});const u=[uvw[1][0]-uvw[0][0],uvw[1][1]-uvw[0][1],uvw[1][2]-uvw[0][2]],v=[uvw[2][0]-uvw[0][0],uvw[2][1]-uvw[0][1],uvw[2][2]-uvw[0][2]],n=normalize(cross(u,v)),col=m.materials[f.mat]||[.35,.42,.32];for(let i=0;i<3;i++)out.push(...uvw[i],...n,...col);});return true;}
 
 let glSceneReady=false;if(!glSceneReady)glSceneReady=initWebGL();
 
@@ -283,11 +285,12 @@ function update(dt){
     dx/=mag;dy/=mag;
     const sprint=(keys.Shift||keys.shift||window.mobileSprint)&&player.stamina>4;
     const speed=(sprint?.62:.43);
+    player.moving=true;player.sprinting=sprint;
     if(sprint){player.stamina=Math.max(0,player.stamina-dt*15);}else{player.stamina=Math.min(100,player.stamina+dt*9);}
     player.x=Math.max(-.82,Math.min(.82,player.x+dx*speed*dt));
     player.y=Math.max(-.68,Math.min(.68,player.y+dy*speed*dt));
     player.a=Math.atan2(dy,dx);player.walk+=dt*(sprint?13:9);
-  }else{player.stamina=Math.min(100,player.stamina+dt*12);}
+  }else{player.moving=false;player.sprinting=false;player.stamina=Math.min(100,player.stamina+dt*12);}
   nearest=null;let nd=1;
   Object.entries(stations).forEach(([k,s])=>{if(s.done)return;let d=Math.hypot(player.x-s.x,player.y-s.y);if(d<.19&&d<nd){nearest=k;nd=d;}});
   const el=$('#interaction');el.classList.toggle('visible',!!nearest);
