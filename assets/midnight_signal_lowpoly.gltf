@@ -1,0 +1,105 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "OpenCode Low-Poly Scene"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "MidnightSignalLowPolyWorld"
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "indices": 2,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.18,
+          0.28,
+          0.18,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.82
+      },
+      "doubleSided": true
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 236808,
+      "uri": "scene.bin"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 109296,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 109296,
+      "byteLength": 109296,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 218592,
+      "byteLength": 18216,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 9108,
+      "type": "VEC3",
+      "min": [
+        -8.310942811824095,
+        -0.375,
+        -7.829759102364081
+      ],
+      "max": [
+        7.783242613470648,
+        3.11,
+        8.421962978413918
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 9108,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5123,
+      "count": 9108,
+      "type": "SCALAR"
+    }
+  ]
+}

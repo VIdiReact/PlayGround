@@ -75,6 +75,26 @@ function worldPoint(wx,wy,c){
 }
 
 let gl=null,glProgram=null,glVbo=null;
+let gltfMesh=null,gltfLoading=false;
+
+async function loadGLTFScene(){
+  if(gltfMesh||gltfLoading)return;
+  gltfLoading=true;
+  try{
+    const gltf=await fetch('./assets/midnight_signal_lowpoly.gltf').then(r=>r.ok?r.json():Promise.reject(new Error('Missing low-poly GLTF')));
+    const bin=await fetch('./assets/'+gltf.buffers[0].uri).then(r=>r.ok?r.arrayBuffer():Promise.reject(new Error('Missing scene.bin')));
+    const pv=gltf.bufferViews[gltf.accessors[0].bufferView];
+    const nv=gltf.bufferViews[gltf.accessors[1].bufferView];
+    const iv=gltf.bufferViews[gltf.accessors[2].bufferView];
+    gltfMesh={
+      positions:new Float32Array(bin,pv.byteOffset||0,(pv.byteLength)/4),
+      normals:new Float32Array(bin,nv.byteOffset||0,(nv.byteLength)/4),
+      indices:new Uint16Array(bin,iv.byteOffset||0,(iv.byteLength)/2)
+    };
+  }catch(e){console.warn('GLTF scene unavailable:',e);}
+  gltfLoading=false;
+}
+loadGLTFScene();
 
 function initWebGL(){
   const c=$('#world');
@@ -111,11 +131,24 @@ function drawWorld(){
   if(c.width!==Math.floor(w*dpr)||c.height!==Math.floor(h*dpr)){c.width=Math.floor(w*dpr);c.height=Math.floor(h*dpr);gl.viewport(0,0,c.width,c.height);}gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const tx=player.x*5,tz=player.y*5,eye=[tx-Math.sin(player.a)*4.5,3.2,tz+7.2],target=[tx,1,tz];
   const vp=matMul(perspective(Math.PI/3,c.width/c.height,.1,60),lookAt(eye,target,[0,1,0]));gl.useProgram(glProgram);gl.uniformMatrix4fv(gl.getUniformLocation(glProgram,'vp'),false,vp);gl.uniform3fv(gl.getUniformLocation(glProgram,'eye'),new Float32Array(eye));gl.uniform1f(gl.getUniformLocation(glProgram,'fog'),1);
-  const data=[];pushBox(data,0,.02,0,4.2,.04,3.2,[.20,.25,.20]);
-  for(let gx=-16;gx<=16;gx+=2)for(let gz=-16;gz<=16;gz+=2)pushBox(data,gx,-.10,gz,.95,.05,.95,[.07+(Math.abs(gx+gz)%3)*.018,.15,.09]);
-  for(let i=0;i<46;i++){const ang=i*2.399,r=8+(i%7)*.72,x=Math.cos(ang)*r,z=Math.sin(ang)*r,hgt=1.7+(i%5)*.35;pushBox(data,x,hgt*.5,z,.08,hgt*.5,.08,[.18,.13,.07]);for(let j=0;j<5;j++)pushBox(data,x+Math.cos(j*1.257)*.42,hgt,z+Math.sin(j*1.257)*.42,.55,.025,.12,[.12,.31,.16],j*1.257);}
-  pushBox(data,-2.1,.65,1.25,.58,.65,.58,[.16,.23,.18]);pushBox(data,2.75,.55,-.25,.7,.55,.7,[.31,.35,.31]);pushBox(data,1,.45,2.75,.85,.45,.28,[.16,.23,.18]);pushBox(data,-.25,.48,-2.3,.65,.48,.45,[.14,.20,.16]);
-  pushBox(data,2.75,1.28,-.25,.025,1.2,.025,[.62,.68,.60]);pushBox(data,2.75,2.42,-.25,.55,.035,.055,[.48,.54,.48]);pushBox(data,.1,2.1,-.9,.08,2.1,.08,[.35,.43,.34]);
+  const data=[];
+  if(gltfMesh){
+    const col=[.16,.28,.18];
+    for(let i=0;i<gltfMesh.indices.length;i+=3){
+      const ia=gltfMesh.indices[i]*3,ib=gltfMesh.indices[i+1]*3,ic=gltfMesh.indices[i+2]*3;
+      for(const q of [ia,ib,ic]) data.push(gltfMesh.positions[q],gltfMesh.positions[q+1],gltfMesh.positions[q+2],gltfMesh.normals[q],gltfMesh.normals[q+1],gltfMesh.normals[q+2],...col);
+    }
+  }else{
+    pushBox(data,0,.02,0,4.2,.04,3.2,[.20,.25,.20]);
+  }
+  function addAsset(out,id,x,y,z,scale=1,yaw=0){const m=assetModels[id];if(!m)return false;const c=Math.cos(yaw),q=Math.sin(yaw);m.faces.forEach(f=>{if(f.ids.length<3)return;const pts=f.ids.map(i=>m.vertices[i]).map(v=>{const lx=v[0]*scale,lz=v[2]*scale;return[x+lx*c-lz*q,y+v[1]*scale,z+lx*q+lz*c]});const u=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1],pts[1][2]-pts[0][2]],v=[pts[2][0]-pts[0][0],pts[2][1]-pts[0][1],pts[2][2]-pts[0][2]],n=normalize(cross(u,v)),col=m.materials[f.mat]||[.35,.42,.32];for(let i=0;i<3;i++)out.push(...pts[i],...n,...col);});return true;}
+  if(!gltfMesh){for(let i=0;i<46;i++){const ang=i*2.399,r=8+(i%7)*.72,x=Math.cos(ang)*r,z=Math.sin(ang)*r,hgt=1.7+(i%5)*.35;pushBox(data,x,hgt*.5,z,.08,hgt*.5,.08,[.18,.13,.07]);}}
+  if(!addAsset(data,'generator',-2.1,.02,1.25,1.15))pushBox(data,-2.1,.65,1.25,.58,.65,.58,[.16,.23,.18]);
+  if(!addAsset(data,'dish',2.75,.02,-.25,1.15))pushBox(data,2.75,.55,-.25,.7,.55,.7,[.31,.35,.31]);
+  if(!addAsset(data,'relay',1,.02,2.75,1.15))pushBox(data,1,.45,2.75,.85,.45,.28,[.16,.23,.18]);
+  if(!addAsset(data,'radio',-.25,.02,-2.3,1.15))pushBox(data,-.25,.48,-2.3,.65,.48,.45,[.14,.20,.16]);
+  if(!addAsset(data,'tower',.1,.02,-.9,1.15))pushBox(data,.1,2.1,-.9,.08,2.1,.08,[.35,.43,.34]);
+  for(let i=0;i<12;i++)addAsset(data,`jungle_prop_${i}`,Math.cos(i*2.399)*(-5.5-(i%4)*.7),0,Math.sin(i*2.399)*(-5.5-(i%4)*.7),.8+i%3*.12,i*.7);
   for(let y=.45;y<3.9;y+=.5){pushBox(data,.1,y,-.9,.42,.025,.025,[.28,.35,.28]);pushBox(data,.1,y,-.9,.025,.025,.42,[.28,.35,.28]);}
   [[-2.1,1.25,1.25],[2.75,1.65,-.25],[1,1.15,2.75],[-.25,.95,-2.3]].forEach((p,i)=>{const k=Object.keys(stations)[i];if(!stations[k].done)pushBox(data,p[0],p[1],p[2],.09,.09,.09,[.75,.88,.48]);});
   if(!addCharacter(data,tx,.02,tz)){pushBox(data,tx,.62,tz,.22,.62,.22,[.38,.48,.34],player.a);pushBox(data,tx,1.32,tz,.16,.18,.16,[.62,.52,.38],player.a);}
