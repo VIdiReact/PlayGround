@@ -402,6 +402,9 @@ joy.addEventListener('touchstart',e=>{e.preventDefault();active=true;joyMove(e)}
 joy.addEventListener('touchmove',e=>{e.preventDefault();joyMove(e)},{passive:false});
 function endJoy(){active=false;window.touchDX=0;window.touchDY=0;knob.style.transform='';}
 joy.addEventListener('touchend',endJoy);joy.addEventListener('touchcancel',endJoy);
+joy.addEventListener('pointerdown',e=>{e.preventDefault();active=true;joy.setPointerCapture?.(e.pointerId);joyMove(e)},{passive:false});
+joy.addEventListener('pointermove',e=>{if(active)joyMove(e)});
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
 const mobileAction=$('#mobileAction'),mobileSprint=$('#mobileSprint');
 mobileAction.onclick=()=>{if(nearest)openJob(nearest);else toast('Move closer to a station')};
 function startSprint(e){if(e)e.preventDefault();window.mobileSprint=true;mobileSprint.classList.add('active');}
