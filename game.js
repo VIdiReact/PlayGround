@@ -133,9 +133,23 @@ const normals=[[0,0,-1],[0,0,-1],[1,0,0],[1,0,0],[0,0,1],[0,0,1],[-1,0,0],[-1,0,
 tris.forEach((tri,ti)=>{for(let i=0;i<9;i+=3){const v=[tri[i]*sx,tri[i+1]*sy,tri[i+2]*sz],pt=world(v),n=normals[ti];out.push(...pt,...n,...col)}});
 }
 function addCharacter(out,x,y,z){if(!characterModel)return false;const m=characterModel,b={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};m.vertices.forEach(v=>v.forEach((n,i)=>{b.min[i]=Math.min(b.min[i],n);b.max[i]=Math.max(b.max[i],n)}));const cx=(b.min[0]+b.max[0])/2,cy=b.min[1],cz=(b.min[2]+b.max[2])/2,scale=1.72/Math.max(.01,b.max[1]-b.min[1]);const c=Math.cos(player.a),q=Math.sin(player.a);
-const moving=!!player.moving,sprinting=!!player.sprinting,phase=player.walk||0,stride=sprinting?.50:moving?.34:0,swing=Math.sin(phase)*stride,armSwing=Math.sin(phase+Math.PI)*stride*.72,bob=moving?(sprinting?Math.abs(Math.sin(phase))*1.8:Math.abs(Math.sin(phase))*1.05):0,height=b.max[1]-b.min[1],width=b.max[0]-b.min[0];
-m.faces.forEach(f=>{if(f.ids.length<3)return;const pts=f.ids.map(i=>m.vertices[i]);const uvw=pts.map(v=>{let lx=(v[0]-cx)*.8,ly=(v[1]-cy)*scale,lz=(v[2]-cz)*.8;const hn=(v[1]-b.min[1])/Math.max(.01,height),isLeft=v[0]<cx-width*.12,isRight=v[0]>cx+width*.12,isLeg=hn<.42,isArm=hn>.42&&hn<.78&&(isLeft||isRight);
-if(isLeg){const side=isLeft?-1:1;lx+=swing*side*.34;lz+=swing*side*.18;ly-=Math.max(0,Math.cos(phase+side*Math.PI*.5))*(.025+stride*.012)*scale*(1-hn/.42);}else if(isArm){lx+=armSwing*(isLeft?-1:1)*.20;lz+=armSwing*.16;}ly+=bob*.012;return[x+lx*c-lz*q,y+ly,z+lx*q+lz*c]});const u=[uvw[1][0]-uvw[0][0],uvw[1][1]-uvw[0][1],uvw[1][2]-uvw[0][2]],v=[uvw[2][0]-uvw[0][0],uvw[2][1]-uvw[0][1],uvw[2][2]-uvw[0][2]],n=normalize(cross(u,v)),col=m.materials[f.mat]||[.35,.42,.32];for(let i=0;i<3;i++)out.push(...uvw[i],...n,...col);});return true;}
+const moving=!!player.moving,sprinting=!!player.sprinting,phase=player.walk||0;
+const idlePhase=(typeof performance!=='undefined'?performance.now():Date.now())*.001;
+const idleBreath=Math.sin(idlePhase*1.55)*.008,shoulderSway=Math.sin(idlePhase*.72)*.008;
+const gaitAmount=sprinting?.78:moving?.52:0;
+const stridePhase=Math.sin(phase),oppositePhase=Math.sin(phase+Math.PI);
+const swing=stridePhase*gaitAmount*.82,armSwing=oppositePhase*gaitAmount*.66;
+const bob=moving?(sprinting?Math.abs(Math.sin(phase*2))*0.035:Math.abs(Math.sin(phase*2))*0.018):(idleBreath*.65);
+const lean=moving?(sprinting?.065:.018):0;
+const height=b.max[1]-b.min[1],width=b.max[0]-b.min[0];
+m.faces.forEach(f=>{if(f.ids.length<3)return;const pts=f.ids.map(i=>m.vertices[i]);const uvw=pts.map(v=>{let lx=(v[0]-cx)*.8,ly=(v[1]-cy)*scale,lz=(v[2]-cz)*.8;
+const hn=(v[1]-b.min[1])/Math.max(.01,height),isLeft=v[0]<cx-width*.12,isRight=v[0]>cx+width*.12,isLeg=hn<.42,isArm=hn>.42&&hn<.79&&(isLeft||isRight),isTorso=hn>=.42&&hn<.82;
+if(isLeg){const side=isLeft?-1:1,legSwing=side*(isLeft?swing:oppositePhase*gaitAmount*.82);lx+=legSwing*.44;lz+=legSwing*.22;const lifted=Math.max(0,Math.cos(phase+(side<0?0:Math.PI)));ly+=lifted*(sprinting?.055:.026)*(hn<.25?1:0);}else if(isArm){const side=isLeft?-1:1;lx+=armSwing*side*.30;lz+=armSwing*.20*side;ly+=isLeft*shoulderSway-isRight*shoulderSway;}else if(isTorso){lz+=lean*(hn-.42);lx+=idleBreath*(isLeft?-1:1)*.12;}
+ly+=bob;
+// Keep the animated feet planted on the shared world floor; positive bob/lift is
+// applied only above the foot threshold, never to the model's baseline.
+if(isLeg&&m===characterModel){ly=Math.max(ly,0);}
+if(sprinting&&hn<.82)lz-=lean*.38*(hn-.15);return[x+lx*c-lz*q,y+ly,z+lx*q+lz*c]});const u=[uvw[1][0]-uvw[0][0],uvw[1][1]-uvw[0][1],uvw[1][2]-uvw[0][2]],v=[uvw[2][0]-uvw[0][0],uvw[2][1]-uvw[0][1],uvw[2][2]-uvw[0][2]],n=normalize(cross(u,v)),col=m.materials[f.mat]||[.35,.42,.32];for(let i=0;i<3;i++)out.push(...uvw[i],...n,...col);});return true;}
 
 let glSceneReady=false;if(!glSceneReady)glSceneReady=initWebGL();
 
