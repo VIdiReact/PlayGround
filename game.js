@@ -76,6 +76,7 @@ function worldPoint(wx,wy,c){
 
 let gl=null,glProgram=null,glVbo=null;
 let gltfMesh=null,gltfLoading=false;
+let groundFloorMesh=null,groundFloorLoading=false;
 
 async function loadGLTFScene(){
   if(gltfMesh||gltfLoading)return;
@@ -94,7 +95,19 @@ async function loadGLTFScene(){
   }catch(e){console.warn('GLTF scene unavailable:',e);}
   gltfLoading=false;
 }
+async function loadGroundFloor(){
+  if(groundFloorMesh||groundFloorLoading)return;
+  groundFloorLoading=true;
+  try{
+    const gltf=await fetch('./assets/ground_floor.gltf').then(r=>r.ok?r.json():Promise.reject(new Error('Missing ground floor GLTF')));
+    const bin=await fetch('./assets/'+gltf.buffers[0].uri).then(r=>r.ok?r.arrayBuffer():Promise.reject(new Error('Missing ground floor buffer')));
+    const pv=gltf.bufferViews[gltf.accessors[0].bufferView],nv=gltf.bufferViews[gltf.accessors[1].bufferView],iv=gltf.bufferViews[gltf.accessors[2].bufferView];
+    groundFloorMesh={positions:new Float32Array(bin,pv.byteOffset||0,pv.byteLength/4),normals:new Float32Array(bin,nv.byteOffset||0,nv.byteLength/4),indices:new Uint16Array(bin,iv.byteOffset||0,iv.byteLength/2)};
+  }catch(e){console.warn('Ground floor asset unavailable:',e);}
+  groundFloorLoading=false;
+}
 loadGLTFScene();
+loadGroundFloor();
 
 function initWebGL(){
   const c=$('#world');
@@ -132,13 +145,25 @@ function drawWorld(){
   const tx=player.x*5,tz=player.y*5,eye=[tx-Math.sin(player.a)*4.5,3.2,tz+7.2],target=[tx,1,tz];
   const vp=matMul(perspective(Math.PI/3,c.width/c.height,.1,60),lookAt(eye,target,[0,1,0]));gl.useProgram(glProgram);gl.uniformMatrix4fv(gl.getUniformLocation(glProgram,'vp'),false,vp);gl.uniform3fv(gl.getUniformLocation(glProgram,'eye'),new Float32Array(eye));gl.uniform1f(gl.getUniformLocation(glProgram,'fog'),1);
   const data=[];
+  if(groundFloorMesh){
+    const col=[.24,.31,.22];
+    for(let i=0;i<groundFloorMesh.indices.length;i+=3){
+      const ia=groundFloorMesh.indices[i]*3,ib=groundFloorMesh.indices[i+1]*3,ic=groundFloorMesh.indices[i+2]*3;
+      for(const q of [ia,ib,ic]) data.push(groundFloorMesh.positions[q],groundFloorMesh.positions[q+1],groundFloorMesh.positions[q+2],groundFloorMesh.normals[q],groundFloorMesh.normals[q+1],groundFloorMesh.normals[q+2],...col);
+    }
+  }
   if(gltfMesh){
     const col=[.16,.28,.18];
     for(let i=0;i<gltfMesh.indices.length;i+=3){
       const ia=gltfMesh.indices[i]*3,ib=gltfMesh.indices[i+1]*3,ic=gltfMesh.indices[i+2]*3;
+      if(groundFloorMesh){
+        const ids=[ia,ib,ic],xs=ids.map(q=>gltfMesh.positions[q]),ys=ids.map(q=>gltfMesh.positions[q+1]),zs=ids.map(q=>gltfMesh.positions[q+2]);
+        const isReplacedGround=ys.every(y=>y>=-.221&&y<=-.019)&&xs.every(x=>Math.abs(x)<=6.001)&&zs.every(z=>Math.abs(z)<=6.001)&&(Math.max(...xs)-Math.min(...xs)>10||Math.max(...zs)-Math.min(...zs)>10);
+        if(isReplacedGround)continue;
+      }
       for(const q of [ia,ib,ic]) data.push(gltfMesh.positions[q],gltfMesh.positions[q+1],gltfMesh.positions[q+2],gltfMesh.normals[q],gltfMesh.normals[q+1],gltfMesh.normals[q+2],...col);
     }
-  }else{
+  }else if(!groundFloorMesh){
     pushBox(data,0,.02,0,4.2,.04,3.2,[.20,.25,.20]);
   }
   function addAsset(out,id,x,y,z,scale=1,yaw=0){const m=assetModels[id];if(!m)return false;const c=Math.cos(yaw),q=Math.sin(yaw);m.faces.forEach(f=>{if(f.ids.length<3)return;const pts=f.ids.map(i=>m.vertices[i]).map(v=>{const lx=v[0]*scale,lz=v[2]*scale;return[x+lx*c-lz*q,y+v[1]*scale,z+lx*q+lz*c]});const u=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1],pts[1][2]-pts[0][2]],v=[pts[2][0]-pts[0][0],pts[2][1]-pts[0][1],pts[2][2]-pts[0][2]],n=normalize(cross(u,v)),col=m.materials[f.mat]||[.35,.42,.32];for(let i=0;i<3;i++)out.push(...pts[i],...n,...col);});return true;}
