@@ -1,0 +1,25 @@
+# Procedural MTL asset
+newmtl TowerBase
+Kd 0.120 0.140 0.120
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl TowerSteel
+Kd 0.360 0.400 0.350
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl TowerBrace
+Kd 0.280 0.320 0.280
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl TowerDeck
+Kd 0.200 0.230 0.190
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+

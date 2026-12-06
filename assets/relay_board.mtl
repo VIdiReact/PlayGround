@@ -1,0 +1,19 @@
+# Procedural MTL asset
+newmtl RelayCabinet
+Kd 0.100 0.160 0.120
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl RelayScreen
+Kd 0.420 0.540 0.380
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl RelayLamp
+Kd 0.550 0.720 0.380
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+

@@ -1,0 +1,25 @@
+# Procedural MTL asset
+newmtl RadioWood
+Kd 0.180 0.200 0.150
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl RadioFace
+Kd 0.300 0.340 0.290
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl RadioKnob
+Kd 0.550 0.430 0.200
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl Antenna
+Kd 0.520 0.560 0.490
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
