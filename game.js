@@ -256,7 +256,7 @@ function update(dt){
   const mag=Math.hypot(dx,dy);
   if(mag){
     dx/=mag;dy/=mag;
-    const sprint=(keys.Shift||keys.shift)&&player.stamina>4;
+    const sprint=(keys.Shift||keys.shift||window.mobileSprint)&&player.stamina>4;
     const speed=(sprint?.62:.43);
     if(sprint){player.stamina=Math.max(0,player.stamina-dt*15);}else{player.stamina=Math.min(100,player.stamina+dt*9);}
     player.x=Math.max(-.82,Math.min(.82,player.x+dx*speed*dt));
@@ -362,7 +362,29 @@ $('#soundButton').onclick=()=>{state.muted=!state.muted;save();$('#soundButton')
 
 function drawMinimap(){const c=$('#minimap'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.fillStyle='#132219';x.fillRect(0,0,w,h);x.strokeStyle='rgba(169,198,155,.12)';for(let i=0;i<150;i+=18){x.beginPath();x.moveTo(i,0);x.lineTo(i,150);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(150,i);x.stroke();}Object.entries(stations).forEach(([k,s])=>{let px=75+s.x*58,py=75+s.y*58;x.fillStyle=s.done?'#60785e':'#ddb96d';x.beginPath();x.arc(px,py,3,0,Math.PI*2);x.fill();});let px=75+player.x*58,py=75+player.y*58;x.fillStyle='#bfe69a';x.beginPath();x.moveTo(px,py-5);x.lineTo(px+4,py+4);x.lineTo(px-4,py+4);x.closePath();x.fill();}
 
-const joy=$('#joystick'),knob=$('#joystickKnob');let active=false;function joyMove(e){if(!active)return;let r=joy.getBoundingClientRect(),p=e.touches?e.touches[0]:e,dx=p.clientX-(r.left+r.width/2),dy=p.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),lim=34;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}knob.style.transform=`translate(${dx}px,${dy}px)`;window.touchDX=dx/lim;window.touchDY=dy/lim;}joy.addEventListener('touchstart',e=>{active=true;joyMove(e)},{passive:false});joy.addEventListener('touchmove',e=>{e.preventDefault();joyMove(e)},{passive:false});function endJoy(){active=false;window.touchDX=0;window.touchDY=0;knob.style.transform='';}joy.addEventListener('touchend',endJoy);$('#mobileAction').onclick=()=>{if(nearest)openJob(nearest);else toast('Move closer to a station')};
+const joy=$('#joystick'),knob=$('#joystickKnob');let active=false;
+function joyMove(e){
+  if(!active)return;
+  const r=joy.getBoundingClientRect(),p=e.touches?e.touches[0]:e;
+  let dx=p.clientX-(r.left+r.width/2),dy=p.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),lim=34;
+  if(m>lim){dx=dx/m*lim;dy=dy/m*lim}
+  const deadZone=5,scaled=Math.max(0,m-deadZone)/(lim-deadZone||1);
+  knob.style.transform=`translate(${dx}px,${dy}px)`;
+  window.touchDX=m>deadZone?(dx/m)*scaled:0;
+  window.touchDY=m>deadZone?(dy/m)*scaled:0;
+}
+joy.addEventListener('touchstart',e=>{e.preventDefault();active=true;joyMove(e)},{passive:false});
+joy.addEventListener('touchmove',e=>{e.preventDefault();joyMove(e)},{passive:false});
+function endJoy(){active=false;window.touchDX=0;window.touchDY=0;knob.style.transform='';}
+joy.addEventListener('touchend',endJoy);joy.addEventListener('touchcancel',endJoy);
+const mobileAction=$('#mobileAction'),mobileSprint=$('#mobileSprint');
+mobileAction.onclick=()=>{if(nearest)openJob(nearest);else toast('Move closer to a station')};
+function startSprint(e){if(e)e.preventDefault();window.mobileSprint=true;mobileSprint.classList.add('active');}
+function stopSprint(e){if(e)e.preventDefault();window.mobileSprint=false;mobileSprint.classList.remove('active');}
+mobileSprint.addEventListener('touchstart',startSprint,{passive:false});
+mobileSprint.addEventListener('touchend',stopSprint,{passive:false});
+mobileSprint.addEventListener('touchcancel',stopSprint,{passive:false});
+mobileSprint.onmousedown=startSprint;window.addEventListener('mouseup',stopSprint);
 
 setInterval(()=>{let mins=(48+Math.floor((Date.now()/60000)%12))%60;$('#clock').textContent=`23:${String(mins).padStart(2,'0')}`;},1000);
 updateHUD();
