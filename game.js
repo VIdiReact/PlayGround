@@ -10,7 +10,7 @@ radio:{name:'Radio Shack',type:'TUNE TRANSMISSION',x:-.05,y:-.46,done:false}
 };
 
 let state={night:1,completed:{},load:[42,28,18,12],dishAz:118,dishEl:31,relaySteps:[],radioDial:52,ending:null,muted:false,entries:[],introSeen:false};
-let player={x:-.10,y:.12,a:0,walk:0,body:100,stamina:100};
+let player={x:-.10,y:.12,a:Math.PI*.5,walk:0,body:100,stamina:100};
 let characterModel=null,characterModelLoading=false;
 const assetModels={};
 
@@ -132,7 +132,9 @@ const tris=[[-1,-1,-1,1,-1,-1,1,1,-1],[ -1,-1,-1,1,1,-1,-1,1,-1],[1,-1,-1,1,-1,1
 const normals=[[0,0,-1],[0,0,-1],[1,0,0],[1,0,0],[0,0,1],[0,0,1],[-1,0,0],[-1,0,0],[0,1,0],[0,1,0],[0,-1,0],[0,-1,0]];
 tris.forEach((tri,ti)=>{for(let i=0;i<9;i+=3){const v=[tri[i]*sx,tri[i+1]*sy,tri[i+2]*sz],pt=world(v),n=normals[ti];out.push(...pt,...n,...col)}});
 }
-function addCharacter(out,x,y,z){if(!characterModel)return false;const m=characterModel,b={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};m.vertices.forEach(v=>v.forEach((n,i)=>{b.min[i]=Math.min(b.min[i],n);b.max[i]=Math.max(b.max[i],n)}));const cx=(b.min[0]+b.max[0])/2,cy=b.min[1],cz=(b.min[2]+b.max[2])/2,scale=1.72/Math.max(.01,b.max[1]-b.min[1]);const c=Math.cos(player.a),q=Math.sin(player.a);
+function addCharacter(out,x,y,z){if(!characterModel)return false;const m=characterModel,b={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};m.vertices.forEach(v=>v.forEach((n,i)=>{b.min[i]=Math.min(b.min[i],n);b.max[i]=Math.max(b.max[i],n)}));const cx=(b.min[0]+b.max[0])/2,cy=b.min[1],cz=(b.min[2]+b.max[2])/2,scale=1.72/Math.max(.01,b.max[1]-b.min[1]);
+// The OBJ faces along local +Z; rotate that axis toward movement angle.
+const yaw=player.a-Math.PI*.5,c=Math.cos(yaw),q=Math.sin(yaw);
 const moving=!!player.moving,sprinting=!!player.sprinting,phase=player.walk||0;
 const idlePhase=(typeof performance!=='undefined'?performance.now():Date.now())*.001;
 const idleBreath=Math.sin(idlePhase*1.55)*.008,shoulderSway=Math.sin(idlePhase*.72)*.008;
@@ -284,7 +286,7 @@ function drawPlayer(ctx,p,s){
   ctx.fillStyle='#70846a';ctx.beginPath();ctx.moveTo(-13*s,-4*s);ctx.lineTo(-9*s,13*s);ctx.lineTo(10*s,13*s);ctx.lineTo(14*s,-4*s);ctx.closePath();ctx.fill();
   ctx.fillStyle='#26372d';ctx.fillRect(-5*s,-7*s,10*s,16*s);ctx.fillStyle='#b09a79';ctx.beginPath();ctx.arc(0,-16*s,7*s,0,Math.PI*2);ctx.fill();ctx.fillStyle='#263229';ctx.beginPath();ctx.arc(0,-20*s,8*s,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#9cc17d';ctx.fillRect(-17*s,-2*s,5*s,10*s);ctx.fillRect(12*s,-2*s,5*s,10*s);ctx.restore();return;
  }
- const m=characterModel,pixelScale=s*76,yaw=player.a+Math.PI*.5,cy=Math.cos(yaw),sy=Math.sin(yaw);
+ const m=characterModel,pixelScale=s*76,yaw=player.a-Math.PI*.5,cy=Math.cos(yaw),sy=Math.sin(yaw);
  const projected=m.faces.map(face=>{const pts=face.ids.map(i=>{let [x,y,z]=m.vertices[i],xr=x*cy-z*sy,zr=x*sy+z*cy;return{x:p.x+xr*pixelScale,y:p.y-y*.92*pixelScale,z:zr+y*.02};});return{pts,depth:(pts[0].z+pts[1].z+pts[2].z)/3,mat:face.mat};}).sort((a,b)=>a.depth-b.depth);
  projected.forEach(face=>{const c=m.materials[face.mat]||[.35,.39,.31],shade=Math.max(.48,Math.min(1.12,.82-Math.sin(face.depth*2)*.08));ctx.beginPath();ctx.moveTo(face.pts[0].x,face.pts[0].y);for(let i=1;i<face.pts.length;i++)ctx.lineTo(face.pts[i].x,face.pts[i].y);ctx.closePath();ctx.fillStyle=`rgb(${Math.round(c[0]*255*shade)},${Math.round(c[1]*255*shade)},${Math.round(c[2]*255*shade)})`;ctx.fill();});
  ctx.restore();
@@ -292,8 +294,8 @@ function drawPlayer(ctx,p,s){
 
 function update(dt){
   if($('#modalBackdrop')&&!$('#modalBackdrop').classList.contains('hidden')||$('#journalBackdrop')&&!$('#journalBackdrop').classList.contains('hidden'))return;
-  let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+ (window.touchDX||0);
-  let dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+(window.touchDY||0);
+  let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+ (window.touchDX||0);
+  let dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+(window.touchDY||0);
   const mag=Math.hypot(dx,dy);
   if(mag){
     dx/=mag;dy/=mag;
