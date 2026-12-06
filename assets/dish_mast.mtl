@@ -1,6 +1,10 @@
-newmtl Dark
-Kd 0.12 0.15 0.12
 newmtl Metal
-Kd 0.3 0.36 0.31
+Kd 0.36 0.42 0.36
+newmtl Dark
+Kd 0.12 0.15 0.13
 newmtl White
-Kd 0.68 0.72 0.62
+Kd 0.72 0.74 0.66
+newmtl Feed
+Kd 0.24 0.29 0.24
+newmtl Frame
+Kd 0.27 0.32 0.28

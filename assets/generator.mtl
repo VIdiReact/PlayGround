@@ -1,6 +1,12 @@
-newmtl Dark
-Kd 0.12 0.16 0.13
 newmtl Green
-Kd 0.24 0.38 0.25
+Kd 0.22 0.36 0.24
+newmtl Dark
+Kd 0.1 0.14 0.12
+newmtl Frame
+Kd 0.32 0.38 0.31
 newmtl Metal
-Kd 0.38 0.42 0.34
+Kd 0.43 0.48 0.4
+newmtl Amber
+Kd 0.82 0.58 0.2
+newmtl Display
+Kd 0.12 0.22 0.18

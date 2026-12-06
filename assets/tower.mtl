@@ -1,6 +1,8 @@
 newmtl Metal
-Kd 0.3 0.38 0.32
+Kd 0.3 0.36 0.31
 newmtl Frame
 Kd 0.38 0.44 0.36
 newmtl Deck
 Kd 0.22 0.27 0.22
+newmtl Beacon
+Kd 0.82 0.32 0.18
