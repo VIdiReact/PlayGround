@@ -12,6 +12,24 @@ radio:{name:'Radio Shack',type:'TUNE TRANSMISSION',x:-.05,y:-.46,done:false}
 let state={night:1,completed:{},load:[42,28,18,12],dishAz:118,dishEl:31,relaySteps:[],radioDial:52,ending:null,muted:false,entries:[],introSeen:false};
 let player={x:-.10,y:.12,a:0,walk:0,body:100,stamina:100};
 let characterModel=null,characterModelLoading=false;
+const assetModels={};
+
+async function loadAssetModel(id,file){
+ if(assetModels[id]||assetModels[`${id}:loading`])return;
+ assetModels[`${id}:loading`]=true;
+ try{
+  const [objText,mtlText]=await Promise.all([
+   fetch(`./assets/${file}.obj`).then(r=>r.ok?r.text():Promise.reject(new Error(`Missing ${file}.obj`))),
+   fetch(`./assets/${file}.mtl`).then(r=>r.ok?r.text():Promise.reject(new Error(`Missing ${file}.mtl`)))
+  ]);
+  const materials={};let mat=null;
+  mtlText.split('\n').forEach(line=>{const q=line.trim().split(/\s+/);if(q[0]==='newmtl')mat=q[1];else if(mat&&q[0]==='Kd')materials[mat]=q.slice(1).map(Number).slice(0,3);});
+  const vertices=[],faces=[];mat=null;
+  objText.split('\n').forEach(line=>{const q=line.trim().split(/\s+/);if(q[0]==='v')vertices.push([+q[1],+q[2],+q[3]]);else if(q[0]==='usemtl')mat=q[1];else if(q[0]==='f'){const ids=q.slice(1).map(v=>+v.split('/')[0]-1);if(ids.length>=3)faces.push({ids,mat});}});
+  assetModels[id]={vertices,faces,materials};
+ }catch(e){console.warn(`Asset model unavailable: ${file}`,e);}
+}
+
 async function loadCharacterModel(){
  if(characterModel||characterModelLoading)return;characterModelLoading=true;
  try{
@@ -24,6 +42,13 @@ async function loadCharacterModel(){
  }catch(e){console.warn('Character model unavailable:',e);}characterModelLoading=false;
 }
 loadCharacterModel();
+loadAssetModel('generator','generator');
+loadAssetModel('dish','dish_mast');
+loadAssetModel('relay','relay_board');
+loadAssetModel('radio','radio_shack');
+loadAssetModel('tower','tower');
+for(let i=0;i<12;i++)loadAssetModel(`jungle_prop_${i}`,'jungle_prop');
+
 let keys={};let cameraShake=0;let nearest=null;let toastTimer=0;
 let rain=[];let fireflies=[];
 let introVisible=false;

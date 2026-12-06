@@ -1,0 +1,13 @@
+# Procedural MTL asset
+newmtl Trunk
+Kd 0.180 0.120 0.070
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl Leaves
+Kd 0.100 0.300 0.130
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+

@@ -1,0 +1,25 @@
+# Procedural MTL asset
+newmtl GeneratorDark
+Kd 0.070 0.090 0.080
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl GeneratorPaint
+Kd 0.180 0.250 0.200
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl GeneratorPanel
+Kd 0.090 0.120 0.100
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
+newmtl Rubber
+Kd 0.025 0.025 0.023
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 30.0
+
